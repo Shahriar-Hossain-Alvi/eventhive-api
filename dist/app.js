@@ -1,2 +1,19 @@
-export {};
+import express, {} from "express";
+import cors from "cors";
+import { auth_router } from "./modules/auth/auth.route";
+import global_error_handler from "./middleware/global_error_handler";
+// Express.js app configurations
+const app = express();
+const corsOptions = {
+    origin: '*',
+    optionsSuccessStatus: 200
+};
+app.use(cors(corsOptions));
+app.use(express.json());
+app.use(express.text());
+app.use(express.urlencoded({ extended: true }));
+// endpoints
+app.use("/api/v1/auth", auth_router);
+app.use(global_error_handler);
+export default app;
 //# sourceMappingURL=app.js.map

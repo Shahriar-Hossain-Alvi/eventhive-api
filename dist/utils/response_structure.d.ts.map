@@ -1,0 +1,1 @@
+{"version":3,"file":"response_structure.d.ts","sourceRoot":"","sources":["../../src/utils/response_structure.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,QAAQ,EAAE,MAAM,SAAS,CAAC;AACxC,OAAO,KAAK,EAAE,SAAS,EAAE,MAAM,6BAA6B,CAAC;AAE7D,QAAA,MAAM,aAAa,GAAI,CAAC,OAAO,QAAQ,sBAAsB,SAAS,CAAC,CAAC,CAAC,SAOxE,CAAA;eAEc,aAAa"}

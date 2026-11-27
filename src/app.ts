@@ -18,8 +18,6 @@ app.use(express.json());
 app.use(express.text());
 app.use(express.urlencoded({ extended: true }));
 
-// TODO: Global error handler
-
 // endpoints
 app.use("/api/v1/auth", auth_router);
 

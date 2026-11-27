@@ -1,7 +1,7 @@
 import { pool } from "../../config/db";
 import type { TErrorSource } from "../../types/app_error.types";
 import AppError from "../../utils/app_error";
-import type { ISignup } from "./auth.interface";
+import type { ILogin, ISignup } from "./auth.interface";
 import bcrypt from "bcrypt";
 
 const create_user = async (data: ISignup) => {
@@ -33,7 +33,6 @@ const create_user = async (data: ISignup) => {
   // hash password
   const hashed_password = await bcrypt.hash(data.password, 10);
 
-
   //   Store user to db
   const result = await pool.query(
     `
@@ -45,10 +44,34 @@ const create_user = async (data: ISignup) => {
   );
 
   delete result.rows[0].password;
-
+  console.log(result.rows[0]);
   return result.rows[0];
+};
+
+const login_user = async (data: ILogin) => {
+  console.log(data);
+  const errors: TErrorSource[] = [];
+
+  //   check if all required fields are present
+  if (!data.email)
+    errors.push({ field: "email", message: "Email is required" });
+  if (!data.password)
+    errors.push({ field: "password", message: "Password is required" });
+
+  if (errors.length > 0) throw new AppError(400, "Validation Error", errors);
+
+  const return_data = {
+    token: "",
+    user: {
+      id: 1,
+      name: "Sarah Connor",
+      email: "sarah@eventhive.com",
+      role: "organizer",
+    },
+  };
 };
 
 export const auth_service = {
   create_user,
+  login_user,
 };
