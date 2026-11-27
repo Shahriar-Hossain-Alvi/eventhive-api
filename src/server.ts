@@ -1,8 +1,9 @@
 import express, { type Application, type Request, type Response } from 'express';
-import 'dotenv/config';
+import config from './config/env';
+
 
 const app: Application = express();
-const port = process.env.PORT || 3000;
+
 app.get('/', (req: Request, res: Response) => {
   res.status(200).json({
     success: true,
@@ -10,6 +11,7 @@ app.get('/', (req: Request, res: Response) => {
     });
 });
 
-app.listen(port, ()=>{
-    console.log("Server is running on Port: ", 3000);
+
+app.listen(config.port, ()=>{
+    console.log("Server is running on Port: ", config.port);
 });

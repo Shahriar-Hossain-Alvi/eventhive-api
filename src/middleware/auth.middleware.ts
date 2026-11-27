@@ -1,0 +1,1 @@
+// JWT Payload { "id": <user id>, "role": "<role>" }
