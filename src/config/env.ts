@@ -1,6 +1,6 @@
 import path from 'path';
 import dotenv from 'dotenv';
-import type { IConfig } from '../types/config';
+import type { IConfig } from './config.interface';
 
 const env_path = path.join(process.cwd(), '.env');
 
