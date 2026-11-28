@@ -1,7 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { auth_service } from "./auth.service";
 import send_response from "../../utils/response_structure";
-import type { ISignup } from "./auth.interface";
 
 const signup_user = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -34,4 +33,5 @@ const login_user = async (req: Request, res: Response, next: NextFunction) => {
 
 export const auth_controller = {
   signup_user,
+  login_user
 };

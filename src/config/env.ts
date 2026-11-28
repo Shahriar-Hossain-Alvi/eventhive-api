@@ -1,6 +1,7 @@
 import path from 'path';
 import dotenv from 'dotenv';
 import type { IConfig } from './config.interface';
+import type { SignOptions } from 'jsonwebtoken';
 
 const env_path = path.join(process.cwd(), '.env');
 
