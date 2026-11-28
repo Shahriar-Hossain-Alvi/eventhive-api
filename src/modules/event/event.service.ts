@@ -1,7 +1,7 @@
 import { pool } from "../../config/db";
 import type { TErrorSource } from "../../types/app_error.types";
 import AppError from "../../utils/app_error";
-import type { ICreateEvent } from "./event.interface";
+import type { ICreateEvent, ISearchEvent } from "./event.interface";
 
 const create_event = async (organizer_id: number, data: ICreateEvent) => {
   const errors: TErrorSource[] = [];
@@ -45,6 +45,25 @@ const create_event = async (organizer_id: number, data: ICreateEvent) => {
   return result_data;
 };
 
+const get_all_events = async (search?: string) => {
+  if(search){
+    const result = await pool.query(
+        `SELECT * FROM events 
+        WHERE title ILIKE $1 OR description ILIKE $1 
+        ORDER BY created_at DESC`, [`%${search}%`]
+    )
+
+    return result.rows;
+  }
+
+  const result = await pool.query(
+    `SELECT * FROM events
+    ORDER BY created_at DESC`
+  );
+  return result.rows;
+};
+
 export const event_service = {
   create_event,
+  get_all_events,
 };

@@ -5,5 +5,6 @@ import auth_middleware from "../../middleware/auth.middleware";
 const router = Router();
 
 router.post("/", auth_middleware("organizer"), event_controller.create_event);
+router.get("", auth_middleware(), event_controller.get_all_events);
 
 export const event_router = router;

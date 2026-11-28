@@ -7,3 +7,8 @@ export interface ICreateEvent {
     total_seats: number
     price: number
 }
+
+export interface ISearchEvent {
+    title?: string
+    description?: string
+}
