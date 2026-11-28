@@ -46,24 +46,59 @@ const create_event = async (organizer_id: number, data: ICreateEvent) => {
 };
 
 const get_all_events = async (search?: string) => {
-  if(search){
+  if (search) {
     const result = await pool.query(
-        `SELECT * FROM events 
+      `SELECT * FROM events 
         WHERE title ILIKE $1 OR description ILIKE $1 
-        ORDER BY created_at DESC`, [`%${search}%`]
-    )
+        ORDER BY created_at DESC`,
+      [`%${search}%`],
+    );
 
     return result.rows;
   }
 
   const result = await pool.query(
     `SELECT * FROM events
-    ORDER BY created_at DESC`
+    ORDER BY created_at DESC`,
   );
   return result.rows;
+};
+
+const get_single_events = async (event_id: number) => {
+  const event_result = await pool.query(
+    `SELECT * FROM events 
+    WHERE events.id = $1`,
+    [event_id],
+  );
+
+  if (event_result.rows.length === 0) {
+    throw new AppError(404, "event not found", [
+      { field: "id", message: "Event not found" },
+    ]);
+  }
+  const event_result_data = event_result.rows[0];
+
+  const organizer_result = await pool.query(
+    `SELECT id, name, email FROM users WHERE id = $1`,
+    [event_result_data.organizer_id],
+  );
+
+  const organizer_result_data = organizer_result.rows[0];
+
+  const result = {
+    ...event_result_data,
+    organizer: {
+      id: organizer_result_data.id,
+      name: organizer_result_data.name,
+      email: organizer_result_data.email,
+    },
+  };
+
+  return result;
 };
 
 export const event_service = {
   create_event,
   get_all_events,
+  get_single_events,
 };

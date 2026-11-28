@@ -48,6 +48,34 @@ const get_all_events = async (
   }
 };
 
+const get_single_events = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const event_id = req.params.id;
+
+    if (!event_id || Number.isNaN(Number(event_id))) {
+      throw new AppError(400, "invalid event id", [
+        { field: "id", message: "Event id is required" },
+      ]);
+    }
+
+
+    const result = await event_service.get_single_events(Number(event_id));
+
+    send_response(res, {
+      message: "Events retrieved successfully",
+      status_code: 200,
+      success: true,
+      data: result,
+    });
+  } catch (error: any) {
+    next(error);
+  }
+};
+
 export const event_controller = {
-  create_event, get_all_events
+  create_event, get_all_events, get_single_events
 };
