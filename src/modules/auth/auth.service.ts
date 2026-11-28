@@ -38,11 +38,9 @@ const create_user = async (data: ISignup) => {
 
   //   Store user to db
   const result = await pool.query(
-    `
-      INSERT INTO users (name, email, password, role)
+    `INSERT INTO users (name, email, password, role)
       VALUES ($1, $2, $3, COALESCE($4, 'attendee')) 
-      RETURNING *
-    `,
+      RETURNING *`,
     [data.name, data.email, hashed_password, data.role],
   );
 

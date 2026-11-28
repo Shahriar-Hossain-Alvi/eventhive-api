@@ -1,10 +1,50 @@
+import { pool } from "../../config/db";
+import type { TErrorSource } from "../../types/app_error.types";
+import AppError from "../../utils/app_error";
+import type { ICreateEvent } from "./event.interface";
 
-const create_event = (payload: any)=>{
-    return payload
-}
+const create_event = async (organizer_id: number, data: ICreateEvent) => {
+  const errors: TErrorSource[] = [];
+  //   check if all required fields are present
+  if (!data.title)
+    errors.push({ field: "title", message: "title is required" });
+  if (!data.description)
+    errors.push({ field: "description", message: "description is required" });
+  if (!data.category)
+    errors.push({ field: "category", message: "category is required" });
+  if (!data.date) errors.push({ field: "date", message: "date is required" });
+  if (!data.location)
+    errors.push({ field: "location", message: "location is required" });
+  if (!data.price)
+    errors.push({ field: "price", message: "price is required" });
+  if (!data.total_seats)
+    errors.push({ field: "total_seats", message: "total_seats is required" });
 
+  if (errors.length > 0) throw new AppError(400, "validation failure", errors);
+  const { title, description, category, date, location, total_seats, price } =
+    data;
 
+  const result = await pool.query(
+    `INSERT INTO events  (title, description, category, date, location, total_seats, available_seats, price, organizer_id)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+    RETURNING *`,
+    [
+      title,
+      description,
+      category,
+      date,
+      location,
+      total_seats,
+      total_seats,
+      price,
+      organizer_id,
+    ],
+  );
+
+  const result_data = result.rows[0];
+  return result_data;
+};
 
 export const event_service = {
-    create_event
-} 
+  create_event,
+};
