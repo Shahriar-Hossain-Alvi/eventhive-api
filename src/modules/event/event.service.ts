@@ -137,12 +137,9 @@ const update_an_event = async (
       sold_tickets_result.rows[0].sum != null
         ? sold_tickets_result.rows[0].sum
         : 0;
-        console.log("Total Sold Tickets: ", sold_tickets);
-        console.log("Updated data total seats : ", update_data.total_seats);
 
     // 2. set available_seats = new_total_seats - sold tickets
     new_available_seats = update_data.total_seats - sold_tickets;
-    console.log("New available seats after calculation: ", new_available_seats);
 
     // 3. reject if new_total_seats < sold tickets meaning available_seats < 0 with 400
     if (new_available_seats < 0) {
@@ -156,11 +153,11 @@ const update_an_event = async (
   }
 
   // if total_seats is not updating, available_seats will not change
-  const update_time = new Date();
+  // const update_time = new Date().toISOString();
   const update_event_result = await pool.query(
     `UPDATE events
-          SET title=COALESCE($1, title), description=COALESCE($2, description), category=COALESCE($3, category), date=COALESCE($4, date), location=COALESCE($5, location), total_seats=COALESCE($6, total_seats), available_seats=COALESCE($7, available_seats), price=COALESCE($8, price), updated_at=$9
-          WHERE id = $10 RETURNING *;`,
+          SET title=COALESCE($1, title), description=COALESCE($2, description), category=COALESCE($3, category), date=COALESCE($4, date), location=COALESCE($5, location), total_seats=COALESCE($6, total_seats), available_seats=COALESCE($7, available_seats), price=COALESCE($8, price), updated_at = NOW()
+          WHERE id = $9 RETURNING *;`,
     [
       update_data.title,
       update_data.description,
@@ -170,7 +167,6 @@ const update_an_event = async (
       update_data.total_seats,
       new_available_seats,
       update_data.price,
-      update_time,
       event_id,
     ],
   );
