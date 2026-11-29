@@ -117,7 +117,7 @@ const update_an_event = async (
     ]);
   }
   const event_result_data = get_existing_event.rows[0];
-  
+
   if (event_result_data.organizer_id != organizer_id) {
     throw new AppError(403, "Forbidden", [
       { field: "organizer_id", message: "You are not the owner of this event" },
@@ -174,9 +174,48 @@ const update_an_event = async (
   return update_event_result.rows[0];
 };
 
+const delete_an_event = async (event_id: number, organizer_id: number) => {
+  const get_existing_event = await pool.query(
+    `SELECT * FROM events WHERE id = $1`,
+    [event_id],
+  );
+
+  if (get_existing_event.rows.length === 0) {
+    throw new AppError(404, "event not found", [
+      { field: "id", message: "Event not found" },
+    ]);
+  }
+
+  if (get_existing_event.rows[0].organizer_id != organizer_id) {
+    throw new AppError(403, "Forbidden", [
+      { field: "organizer_id", message: "You are not the owner of this event" },
+    ]);
+  }
+
+  // check if the event has any bookings with status confirmed
+  const has_confirmed_bookings = await pool.query(
+    `SELECT * FROM bookings WHERE event_id = $1 AND status = 'confirmed'`,
+    [event_id],
+  );
+
+  if (has_confirmed_bookings.rows.length > 0) {
+    throw new AppError(400, "event has confirmed bookings", [
+      { field: "id", message: "Event has confirmed bookings" },
+    ]);
+  }
+
+  const event_delete_result = await pool.query(
+    `DELETE FROM events WHERE id = $1 AND organizer_id = $2 RETURNING *`,
+    [event_id, organizer_id],
+  )
+
+  return null
+};
+
 export const event_service = {
   create_event,
   get_all_events,
   get_single_events,
   update_an_event,
+  delete_an_event,
 };

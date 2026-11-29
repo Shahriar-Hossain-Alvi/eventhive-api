@@ -97,7 +97,7 @@ const update_an_event = async (
       ]);
     }
 
-    if(Object.keys(update_data).length === 0) {
+    if (Object.keys(update_data).length === 0) {
       throw new AppError(400, "invalid data", [
         { field: "data", message: "Data is required" },
       ]);
@@ -106,14 +106,51 @@ const update_an_event = async (
     const result = await event_service.update_an_event(
       Number(event_id),
       organizer_id,
-      req.body,
+      update_data
     );
 
     send_response(res, {
       status_code: 200,
       success: true,
       message: "Event updated successfully",
-      data: result
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const delete_an_event = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const event_id = req.params.id;
+    const organizer_id = req?.user?.id;
+
+    if (!event_id || Number.isNaN(Number(event_id))) {
+      throw new AppError(400, "invalid event id", [
+        { field: "id", message: "Event id is required" },
+      ]);
+    }
+
+    if (!organizer_id) {
+      throw new AppError(401, "unauthorized", [
+        { field: "authorization", message: "Access token is required" },
+      ]);
+    }
+
+    const result = await event_service.delete_an_event(
+      Number(event_id),
+      organizer_id
+    );
+
+    send_response(res, {
+      status_code: 200,
+      success: true,
+      message: "Event deleted successfully",
+      data: result,
     });
   } catch (error) {
     next(error);
@@ -125,4 +162,5 @@ export const event_controller = {
   get_all_events,
   get_single_events,
   update_an_event,
+  delete_an_event,
 };
