@@ -10,9 +10,9 @@ const create_event = async (
 ) => {
   try {
     if (!req?.user) {
-      throw new AppError(
-        401, "unauthorized", [{ field: "authorization", message: "Access token is required" }],
-      )
+      throw new AppError(401, "unauthorized", [
+        { field: "authorization", message: "Access token is required" },
+      ]);
     }
     const result = await event_service.create_event(req?.user.id, req.body);
 
@@ -33,7 +33,7 @@ const get_all_events = async (
   next: NextFunction,
 ) => {
   try {
-    const search = req?.query ? (req?.query.search)?.toString() : undefined;
+    const search = req?.query ? req?.query.search?.toString() : undefined;
 
     const result = await event_service.get_all_events(search);
 
@@ -62,7 +62,6 @@ const get_single_events = async (
       ]);
     }
 
-
     const result = await event_service.get_single_events(Number(event_id));
 
     send_response(res, {
@@ -76,6 +75,54 @@ const get_single_events = async (
   }
 };
 
+const update_an_event = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const event_id = req.params.id;
+    const organizer_id = req?.user?.id;
+    const update_data = req?.body;
+
+    if (!event_id || Number.isNaN(Number(event_id))) {
+      throw new AppError(400, "invalid event id", [
+        { field: "id", message: "Event id is required" },
+      ]);
+    }
+
+    if (!organizer_id) {
+      throw new AppError(401, "unauthorized", [
+        { field: "authorization", message: "Access token is required" },
+      ]);
+    }
+
+    if(Object.keys(update_data).length === 0) {
+      throw new AppError(400, "invalid data", [
+        { field: "data", message: "Data is required" },
+      ]);
+    }
+
+    const result = await event_service.update_an_event(
+      Number(event_id),
+      organizer_id,
+      req.body,
+    );
+
+    send_response(res, {
+      status_code: 200,
+      success: true,
+      message: "Event updated successfully",
+      data: result
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const event_controller = {
-  create_event, get_all_events, get_single_events
+  create_event,
+  get_all_events,
+  get_single_events,
+  update_an_event,
 };
