@@ -4,7 +4,7 @@ const signup_user = async (req, res, next) => {
     try {
         const result = await auth_service.create_user(req.body);
         send_response(res, {
-            message: "User created successfully",
+            message: "User registered successfully",
             status_code: 201,
             success: true,
             data: result,
@@ -30,5 +30,6 @@ const login_user = async (req, res, next) => {
 };
 export const auth_controller = {
     signup_user,
+    login_user
 };
 //# sourceMappingURL=auth.controller.js.map

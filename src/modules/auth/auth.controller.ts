@@ -7,7 +7,7 @@ const signup_user = async (req: Request, res: Response, next: NextFunction) => {
     const result = await auth_service.create_user(req.body);
 
     send_response(res, {
-      message: "User created successfully",
+      message: "User registered successfully",
       status_code: 201,
       success: true,
       data: result,
