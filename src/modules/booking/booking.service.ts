@@ -1,0 +1,82 @@
+import { pool } from "../../config/db";
+import AppError from "../../utils/app_error";
+import type { IBookingEventTicket } from "./booking.interface";
+
+const book_event_ticket = async (user_id: number, data: IBookingEventTicket) => {
+    
+    if (!data.event_id || !data.tickets_booked) {
+        throw new AppError(400, "invalid data", [
+            { field: "data", message: "Both user_id and tickets_booked are required" },
+        ])
+    }
+    
+    const { event_id, tickets_booked } = data;
+
+    // Find the event
+    const get_event_result = await pool.query(
+        `SELECT * FROM events WHERE id = $1`,
+        [event_id],
+    )
+
+    if (get_event_result.rows.length === 0) {
+        throw new AppError(404, "event not found", [
+            { field: "id", message: "Event not found" },
+        ])
+    }
+
+    const event_data = get_event_result.rows[0];
+
+    // Check if the organizer is booking their own event
+    if (event_data.organizer_id == user_id) {
+        throw new AppError(403, "Forbidden", [
+            { field: "organizer_id", message: "Organizer cannot book their own event" },
+        ])
+    }
+
+    // check if the event date has passed
+    const todays_date = new Date().toISOString().split("T")[0]!;
+    const event_date = new Date(event_data.date).toISOString().split("T")[0]!;
+    const is_date_passed = event_data.date ? event_date < todays_date : false;
+
+    if (is_date_passed) {
+        throw new AppError(400, "event date has passed", [
+            { field: "date", message: "Event date has passed" },
+        ])
+    }
+
+    // Check if the event has enough available seats
+    if(event_data.available_seats < tickets_booked) {
+        throw new AppError(400, "Insufficient Seats", [
+            { field: "tickets_booked", message: "Insufficient Seats" },
+        ])
+    }
+
+    // calculate ticket price based of selected tickets
+    const total_ticket_price = event_data.price * tickets_booked;
+
+    // decrease the available seats in events table
+    const updated_available_seats = event_data.available_seats - tickets_booked;
+
+    // insert the booking in db
+    const booking_result = await pool.query(
+        `INSERT INTO bookings (event_id, attendee_id, tickets_booked, total_price, status)
+        VALUES ($1, $2, $3, $4, $5)
+        RETURNING *`,
+        [event_id, user_id, tickets_booked, total_ticket_price, "confirmed"],
+    )
+
+    // update the available seats in events table
+    await pool.query(
+        `UPDATE events SET available_seats = $1 WHERE id = $2`,
+        [updated_available_seats, event_id],
+    )
+
+    return booking_result.rows[0];
+};
+
+
+
+
+export const booking_service = {
+    book_event_ticket
+}

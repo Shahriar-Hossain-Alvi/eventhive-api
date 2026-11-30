@@ -1,0 +1,47 @@
+import type { NextFunction, Request, Response } from "express";
+import AppError from "../../utils/app_error";
+import { booking_service } from "./booking.service";
+import send_response from "../../utils/response_structure";
+import type { IBookingEventTicket } from "./booking.interface";
+
+const book_event_ticket = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    if (!req?.user) {
+      throw new AppError(401, "unauthorized", [
+        { field: "authorization", message: "Access token is required" },
+      ]);
+    }
+    const body: IBookingEventTicket = req?.body || undefined;
+
+    if (!body || Object.keys(req.body).length === 0) {
+      throw new AppError(400, "invalid data", [
+        { field: "body", message: "Data is required" },
+      ]);
+    }
+    
+    if (Object.keys(req.body).length > 2) {
+      throw new AppError(400, "invalid data", [
+        { field: "body", message: "More than required data has been sent." },
+      ]);
+    }
+
+    const result = await booking_service.book_event_ticket(req?.user.id, body);
+
+    send_response(res, {
+      message: "Tickets booked successfully",
+      status_code: 201,
+      success: true,
+      data: result,
+    });
+  } catch (error: any) {
+    next(error);
+  }
+};
+
+export const booking_controller = {
+  book_event_ticket
+};
