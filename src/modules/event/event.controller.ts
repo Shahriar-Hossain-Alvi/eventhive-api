@@ -65,7 +65,7 @@ const get_single_events = async (
     const result = await event_service.get_single_events(Number(event_id));
 
     send_response(res, {
-      message: "Events retrieved successfully",
+      message: "Event retrieved successfully",
       status_code: 200,
       success: true,
       data: result,

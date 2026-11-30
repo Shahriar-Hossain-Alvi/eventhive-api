@@ -90,7 +90,7 @@ const cancel_bookings = async (req: Request, res: Response, next: NextFunction) 
     send_response(res, {
         status_code: 200,
         success: true,
-        message: "Bookings cancelled successfully",
+        message: "Booking cancelled successfully",
         data: result
     })
   } catch (error) {

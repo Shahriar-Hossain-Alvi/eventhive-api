@@ -16,12 +16,21 @@ const create_event = async (organizer_id: number, data: ICreateEvent) => {
     errors.push({ field: "description", message: "description is required" });
   if (!data.category)
     errors.push({ field: "category", message: "category is required" });
+  
   if (!data.date) errors.push({ field: "date", message: "date is required" });
+  if (!isNaN(Date.parse(data.date))) errors.push({ field: "date", message: "date must be a valid date" });
+
   if (!data.location)
     errors.push({ field: "location", message: "location is required" });
-  if (!data.price)
+  
+  if (!data.price === undefined || data.price === null)
     errors.push({ field: "price", message: "price is required" });
+  if (data.price < 0)
+    errors.push({ field: "price", message: "price must be 0 or greater" });
+  
   if (!data.total_seats)
+    errors.push({ field: "total_seats", message: "total_seats is required" });
+  if (data.total_seats <= 0)
     errors.push({ field: "total_seats", message: "total_seats is required" });
 
   if (errors.length > 0) throw new AppError(400, "validation failure", errors);
@@ -106,6 +115,8 @@ const update_an_event = async (
   organizer_id: number,
   update_data: IUpdateEvent,
 ) => {
+
+
   const get_existing_event = await pool.query(
     `SELECT * FROM events WHERE id = $1`,
     [event_id],

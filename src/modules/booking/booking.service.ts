@@ -74,7 +74,7 @@ const book_event_ticket = async (
   );
 
   // update the available seats in events table
-  await pool.query(`UPDATE events SET available_seats = $1 WHERE id = $2`, [
+  await pool.query(`UPDATE events SET available_seats = $1, updated_at = now() WHERE id = $2`, [
     updated_available_seats,
     event_id,
   ]);
@@ -85,7 +85,8 @@ const book_event_ticket = async (
 const get_user_bookings = async (user_id: number) => {
   const booking_result = await pool.query(
     `SELECT * FROM bookings 
-    WHERE attendee_id = $1`,
+    WHERE attendee_id = $1 
+    ORDER BY created_at DESC`,
     [user_id],
   );
 
@@ -161,7 +162,7 @@ const cancel_bookings = async (booking_id: number, user_id: number) => {
   //   check if the event date has passed
   const todays_date = new Date().toISOString().split("T")[0]!;
   const event_date = new Date(event.date).toISOString().split("T")[0]!;
-  const is_date_passed = booking.date ? event_date < todays_date : false;
+  const is_date_passed = event.date ? event_date < todays_date : false;
 
   // 400 if trying to cancel a booking after the event has started
   if (is_date_passed) {
@@ -179,7 +180,7 @@ const cancel_bookings = async (booking_id: number, user_id: number) => {
 
   //   update the status
   const updated_booking_result = await pool.query(
-    `UPDATE bookings SET status = 'cancelled' 
+    `UPDATE bookings SET status = 'cancelled' updated_at = now() 
       WHERE id = $1 RETURNING *`,
     [booking_id],
   );
@@ -202,7 +203,7 @@ const cancel_bookings = async (booking_id: number, user_id: number) => {
   const updated_available_seats =
     updated_booking.tickets_booked + event.available_seats;
 
-  await pool.query(`UPDATE events SET available_seats = $1 WHERE id = $2`, [
+  await pool.query(`UPDATE events SET available_seats = $1 updated_at = now() WHERE id = $2`, [
     updated_available_seats,
     event.id,
   ]);

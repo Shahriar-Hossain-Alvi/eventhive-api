@@ -266,7 +266,7 @@ Example response (`200 OK`):
 ```json
 {
   "success": true,
-  "message": "Events retrieved successfully",
+  "message": "Event retrieved successfully",
   "data": {
     "id": 10,
     "title": "Tech Meetup",
@@ -443,7 +443,7 @@ Example response (`200 OK`):
 ```json
 {
   "success": true,
-  "message": "Bookings cancelled successfully",
+  "message": "Booking cancelled successfully",
   "data": {
     "id": 25,
     "event_id": 10,
