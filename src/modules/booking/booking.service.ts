@@ -121,7 +121,97 @@ const get_user_bookings = async (user_id: number) => {
   return bookings;
 };
 
+const cancel_bookings = async (booking_id: number, user_id: number) => {
+  // Find the booking
+  const booking_result = await pool.query(
+    `SELECT * FROM bookings 
+        WHERE id = $1`,
+    [booking_id],
+  );
+
+  // Check if the booking exists
+  if (booking_result.rows.length === 0) {
+    throw new AppError(404, "Not Found", [
+      { field: "id", message: "No bookings found" },
+    ]);
+  }
+
+  const booking = booking_result.rows[0];
+
+  // 403 if the user is not the attendee
+  if (booking.attendee_id != user_id) {
+    throw new AppError(403, "Forbidden", [
+      { field: "attendee_id", message: "booking belongs to another user" },
+    ]);
+  }
+
+  // 409 if the booking has already been cancelled
+  if (booking.status == "cancelled") {
+    throw new AppError(409, "Conflict", [
+      { field: "status", message: "Booking has already been cancelled" },
+    ]);
+  }
+
+  const event_result = await pool.query(`SELECT * FROM events WHERE id = $1`, [
+    booking.event_id,
+  ]);
+
+  const event = event_result.rows[0];
+
+  //   check if the event date has passed
+  const todays_date = new Date().toISOString().split("T")[0]!;
+  const event_date = new Date(event.date).toISOString().split("T")[0]!;
+  const is_date_passed = booking.date ? event_date < todays_date : false;
+
+  // 400 if trying to cancel a booking after the event has started
+  if (is_date_passed) {
+    throw new AppError(
+      400,
+      "a booking cannot be cancelled after the event has started",
+      [
+        {
+          field: "date",
+          message: "a booking cannot be cancelled after the event has started",
+        },
+      ],
+    );
+  }
+
+  //   update the status
+  const updated_booking_result = await pool.query(
+    `UPDATE bookings SET status = 'cancelled' 
+      WHERE id = $1 RETURNING *`,
+    [booking_id],
+  );
+
+  if (updated_booking_result.rows.length === 0) {
+    throw new AppError(404, "Not Found", [
+      { field: "id", message: "No bookings found" },
+    ]);
+  }
+
+  const updated_booking = updated_booking_result.rows[0];
+
+  //   add the tickets back to events table
+  if (event.length === 0) {
+    throw new AppError(404, "Not Found", [
+      { field: "id", message: "No events found" },
+    ]);
+  }
+
+  const updated_available_seats =
+    updated_booking.tickets_booked + event.available_seats;
+
+  await pool.query(`UPDATE events SET available_seats = $1 WHERE id = $2`, [
+    updated_available_seats,
+    event.id,
+  ]);
+
+  return updated_booking;
+};
+
 export const booking_service = {
   book_event_ticket,
   get_user_bookings,
+  cancel_bookings,
 };

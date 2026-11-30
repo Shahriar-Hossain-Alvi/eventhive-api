@@ -67,7 +67,39 @@ const get_user_bookings = async (
   }
 };
 
+const cancel_bookings = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const booking_id = req.params.id;
+
+    console.log(booking_id);
+
+    if (!booking_id || Number.isNaN(Number(booking_id))) {
+      throw new AppError(400, "invalid booking id", [
+        { field: "id", message: "Booking id is required" },
+      ]);
+    }
+
+    if (!req?.user) {
+      throw new AppError(401, "unauthorized", [
+        { field: "authorization", message: "Access token is required" },
+      ]);
+    }
+
+    const result = await booking_service.cancel_bookings(Number(booking_id), req.user.id);
+
+    send_response(res, {
+        status_code: 200,
+        success: true,
+        message: "Bookings cancelled successfully",
+        data: result
+    })
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const booking_controller = {
   book_event_ticket,
   get_user_bookings,
+  cancel_bookings,
 };
