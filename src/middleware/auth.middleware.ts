@@ -59,8 +59,8 @@ const auth_middleware = (...allowed_roles: TRole[]) => {
         ]);
       }
 
-      const result = await pool.query(`SELECT * FROM users WHERE id = $1`, [
-        decoded_token.id,
+      const result = await pool.query(`SELECT * FROM users WHERE id = $1 AND role = $2`, [
+        decoded_token.id, decoded_token.role,
       ]);
 
       if (result.rows.length === 0) {
@@ -72,7 +72,7 @@ const auth_middleware = (...allowed_roles: TRole[]) => {
       // if valid but wrong role, throw an error with status code 403
       const user = result.rows[0];
       if (user.role !== decoded_token.role) {
-        throw new AppError(401, "access denied", [
+        throw new AppError(403, "access denied", [
           { field: "token", message: "Access denied" },
         ]);
       }

@@ -22,7 +22,7 @@ const book_event_ticket = async (
         { field: "body", message: "Data is required" },
       ]);
     }
-    
+
     if (Object.keys(req.body).length > 2) {
       throw new AppError(400, "invalid data", [
         { field: "body", message: "More than required data has been sent." },
@@ -42,6 +42,32 @@ const book_event_ticket = async (
   }
 };
 
+const get_user_bookings = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    if (!req?.user) {
+      throw new AppError(401, "unauthorized", [
+        { field: "authorization", message: "Access token is required" },
+      ]);
+    }
+
+    const result = await booking_service.get_user_bookings(req?.user.id);
+
+    send_response(res, {
+      message: "Bookings retrieved successfully",
+      status_code: 200,
+      success: true,
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const booking_controller = {
-  book_event_ticket
+  book_event_ticket,
+  get_user_bookings,
 };
