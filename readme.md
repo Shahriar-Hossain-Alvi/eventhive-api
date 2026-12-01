@@ -256,7 +256,6 @@ This endpoint does not require authentication.
 
 ```http
 GET /api/v1/events/:id
-Authorization: Bearer <token>
 ```
 
 The `id` path parameter must be a number. The response includes the event organizer's public information.
@@ -289,7 +288,7 @@ Example response (`200 OK`):
 }
 ```
 
-Requires any valid authenticated role.
+This is a public endpoint.
 
 #### Update an event
 

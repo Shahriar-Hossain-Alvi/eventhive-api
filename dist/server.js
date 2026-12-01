@@ -251,12 +251,17 @@ var create_event = async (organizer_id, data) => {
   if (!data.category)
     errors.push({ field: "category", message: "category is required" });
   if (!data.date) errors.push({ field: "date", message: "date is required" });
+  if (isNaN(Date.parse(data.date))) errors.push({ field: "date", message: "date must be a valid date" });
   if (!data.location)
     errors.push({ field: "location", message: "location is required" });
-  if (!data.price)
+  if (data.price === void 0 || data.price === null)
     errors.push({ field: "price", message: "price is required" });
-  if (!data.total_seats)
+  if (data.price < 0)
+    errors.push({ field: "price", message: "price must be 0 or greater" });
+  if (data.total_seats === void 0 || data.total_seats === null)
     errors.push({ field: "total_seats", message: "total_seats is required" });
+  if (data.total_seats <= 0)
+    errors.push({ field: "total_seats", message: "total_seats must be greater than 0" });
   if (errors.length > 0) throw new app_error_default(400, "validation failure", errors);
   const { title, description, category, date, location, total_seats, price } = data;
   const result = await pool.query(
@@ -454,7 +459,7 @@ var get_single_events2 = async (req, res, next) => {
     }
     const result = await event_service.get_single_events(Number(event_id));
     response_structure_default(res, {
-      message: "Events retrieved successfully",
+      message: "Event retrieved successfully",
       status_code: 200,
       success: true,
       data: result
@@ -611,7 +616,7 @@ var auth_middleware_default = auth_middleware;
 var router2 = Router2();
 router2.post("/", auth_middleware_default("organizer"), event_controller.create_event);
 router2.get("/", event_controller.get_all_events);
-router2.get("/:id", auth_middleware_default(), event_controller.get_single_events);
+router2.get("/:id", event_controller.get_single_events);
 router2.patch("/:id", auth_middleware_default("organizer"), event_controller.update_an_event);
 router2.delete("/:id", auth_middleware_default("organizer"), event_controller.delete_an_event);
 var event_router = router2;
@@ -669,16 +674,17 @@ var book_event_ticket = async (user_id, data) => {
         RETURNING *`,
     [event_id, user_id, tickets_booked, total_ticket_price, "confirmed"]
   );
-  await pool.query(`UPDATE events SET available_seats = $1 WHERE id = $2`, [
-    updated_available_seats,
-    event_id
-  ]);
+  await pool.query(
+    `UPDATE events SET available_seats = $1, updated_at = now() WHERE id = $2`,
+    [updated_available_seats, event_id]
+  );
   return booking_result.rows[0];
 };
 var get_user_bookings = async (user_id) => {
   const booking_result = await pool.query(
     `SELECT * FROM bookings 
-    WHERE attendee_id = $1`,
+    WHERE attendee_id = $1 
+    ORDER BY created_at DESC`,
     [user_id]
   );
   const booking_data = booking_result.rows;
@@ -733,10 +739,15 @@ var cancel_bookings = async (booking_id, user_id) => {
   const event_result = await pool.query(`SELECT * FROM events WHERE id = $1`, [
     booking.event_id
   ]);
+  if (event_result.rows.length === 0) {
+    throw new app_error_default(404, "Not Found", [
+      { field: "id", message: "No events found" }
+    ]);
+  }
   const event = event_result.rows[0];
   const todays_date = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
   const event_date = new Date(event.date).toISOString().split("T")[0];
-  const is_date_passed = booking.date ? event_date < todays_date : false;
+  const is_date_passed = event.date ? event_date < todays_date : false;
   if (is_date_passed) {
     throw new app_error_default(
       400,
@@ -750,7 +761,7 @@ var cancel_bookings = async (booking_id, user_id) => {
     );
   }
   const updated_booking_result = await pool.query(
-    `UPDATE bookings SET status = 'cancelled' 
+    `UPDATE bookings SET status = 'cancelled', updated_at = now() 
       WHERE id = $1 RETURNING *`,
     [booking_id]
   );
@@ -760,16 +771,11 @@ var cancel_bookings = async (booking_id, user_id) => {
     ]);
   }
   const updated_booking = updated_booking_result.rows[0];
-  if (event.length === 0) {
-    throw new app_error_default(404, "Not Found", [
-      { field: "id", message: "No events found" }
-    ]);
-  }
   const updated_available_seats = updated_booking.tickets_booked + event.available_seats;
-  await pool.query(`UPDATE events SET available_seats = $1 WHERE id = $2`, [
-    updated_available_seats,
-    event.id
-  ]);
+  await pool.query(
+    `UPDATE events SET available_seats = $1, updated_at = now() WHERE id = $2`,
+    [updated_available_seats, event.id]
+  );
   return updated_booking;
 };
 var booking_service = {
@@ -844,7 +850,7 @@ var cancel_bookings2 = async (req, res, next) => {
     response_structure_default(res, {
       status_code: 200,
       success: true,
-      message: "Bookings cancelled successfully",
+      message: "Booking cancelled successfully",
       data: result
     });
   } catch (error) {
@@ -882,7 +888,7 @@ var app_default = app;
 
 // src/server.ts
 var main = async () => {
-  db_default();
+  await db_default();
   app_default.listen(env_default.port, () => {
     console.log("Server is running on Port: ", env_default.port);
   });

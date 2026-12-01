@@ -74,10 +74,10 @@ const book_event_ticket = async (
   );
 
   // update the available seats in events table
-  await pool.query(`UPDATE events SET available_seats = $1, updated_at = now() WHERE id = $2`, [
-    updated_available_seats,
-    event_id,
-  ]);
+  await pool.query(
+    `UPDATE events SET available_seats = $1, updated_at = now() WHERE id = $2`,
+    [updated_available_seats, event_id],
+  );
 
   return booking_result.rows[0];
 };
@@ -157,6 +157,13 @@ const cancel_bookings = async (booking_id: number, user_id: number) => {
     booking.event_id,
   ]);
 
+  //   add the tickets back to events table
+  if (event_result.rows.length === 0) {
+    throw new AppError(404, "Not Found", [
+      { field: "id", message: "No events found" },
+    ]);
+  }
+
   const event = event_result.rows[0];
 
   //   check if the event date has passed
@@ -193,20 +200,13 @@ const cancel_bookings = async (booking_id: number, user_id: number) => {
 
   const updated_booking = updated_booking_result.rows[0];
 
-  //   add the tickets back to events table
-  if (event.length === 0) {
-    throw new AppError(404, "Not Found", [
-      { field: "id", message: "No events found" },
-    ]);
-  }
-
   const updated_available_seats =
     updated_booking.tickets_booked + event.available_seats;
 
-  await pool.query(`UPDATE events SET available_seats = $1, updated_at = now() WHERE id = $2`, [
-    updated_available_seats,
-    event.id,
-  ]);
+  await pool.query(
+    `UPDATE events SET available_seats = $1, updated_at = now() WHERE id = $2`,
+    [updated_available_seats, event.id],
+  );
 
   return updated_booking;
 };
