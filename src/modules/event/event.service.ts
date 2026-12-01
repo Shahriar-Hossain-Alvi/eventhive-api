@@ -18,7 +18,7 @@ const create_event = async (organizer_id: number, data: ICreateEvent) => {
     errors.push({ field: "category", message: "category is required" });
   
   if (!data.date) errors.push({ field: "date", message: "date is required" });
-  if (!isNaN(Date.parse(data.date))) errors.push({ field: "date", message: "date must be a valid date" });
+  if (isNaN(Date.parse(data.date))) errors.push({ field: "date", message: "date must be a valid date" });
 
   if (!data.location)
     errors.push({ field: "location", message: "location is required" });
