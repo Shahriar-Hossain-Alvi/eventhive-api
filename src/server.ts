@@ -5,7 +5,7 @@ import app from "./app";
 
 // Only Initialize DB and Start Server from here
 const main = async () => {
-  connectDB();
+  await connectDB();
 
   app.listen(config.port, () => {
     console.log("Server is running on Port: ", config.port);

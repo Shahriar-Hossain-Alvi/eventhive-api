@@ -180,7 +180,7 @@ const cancel_bookings = async (booking_id: number, user_id: number) => {
 
   //   update the status
   const updated_booking_result = await pool.query(
-    `UPDATE bookings SET status = 'cancelled' updated_at = now() 
+    `UPDATE bookings SET status = 'cancelled', updated_at = now() 
       WHERE id = $1 RETURNING *`,
     [booking_id],
   );
@@ -203,7 +203,7 @@ const cancel_bookings = async (booking_id: number, user_id: number) => {
   const updated_available_seats =
     updated_booking.tickets_booked + event.available_seats;
 
-  await pool.query(`UPDATE events SET available_seats = $1 updated_at = now() WHERE id = $2`, [
+  await pool.query(`UPDATE events SET available_seats = $1, updated_at = now() WHERE id = $2`, [
     updated_available_seats,
     event.id,
   ]);

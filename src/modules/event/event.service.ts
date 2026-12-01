@@ -23,15 +23,15 @@ const create_event = async (organizer_id: number, data: ICreateEvent) => {
   if (!data.location)
     errors.push({ field: "location", message: "location is required" });
   
-  if (!data.price === undefined || data.price === null)
+  if (data.price === undefined || data.price === null)
     errors.push({ field: "price", message: "price is required" });
   if (data.price < 0)
     errors.push({ field: "price", message: "price must be 0 or greater" });
   
-  if (!data.total_seats)
+  if (data.total_seats === undefined || data.total_seats === null)
     errors.push({ field: "total_seats", message: "total_seats is required" });
   if (data.total_seats <= 0)
-    errors.push({ field: "total_seats", message: "total_seats is required" });
+    errors.push({ field: "total_seats", message: "total_seats must be greater than 0" });
 
   if (errors.length > 0) throw new AppError(400, "validation failure", errors);
   const { title, description, category, date, location, total_seats, price } =
