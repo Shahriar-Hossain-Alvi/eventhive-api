@@ -327,6 +327,23 @@ var get_single_events = async (event_id) => {
   return result;
 };
 var update_an_event = async (event_id, organizer_id, update_data) => {
+  const allowed_update_fields = [
+    "title",
+    "description",
+    "category",
+    "date",
+    "location",
+    "total_seats",
+    "price"
+  ];
+  const is_correct_fields = Object.keys(update_data).every(
+    (key) => allowed_update_fields.includes(key)
+  );
+  if (!is_correct_fields) {
+    throw new app_error_default(400, "invalid data", [
+      { field: "data", message: "Data is invalid" }
+    ]);
+  }
   const get_existing_event = await pool.query(
     `SELECT * FROM events WHERE id = $1`,
     [event_id]
@@ -631,6 +648,14 @@ var book_event_ticket = async (user_id, data) => {
       {
         field: "data",
         message: "Both user_id and tickets_booked are required"
+      }
+    ]);
+  }
+  if (data.tickets_booked <= 0) {
+    throw new app_error_default(400, "invalid data", [
+      {
+        field: "data",
+        message: "tickets_booked must be greater than 0"
       }
     ]);
   }

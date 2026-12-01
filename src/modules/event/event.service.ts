@@ -129,6 +129,14 @@ const update_an_event = async (
     ]);
   }
 
+  if (update_data.total_seats) {
+    if(update_data.total_seats <= 0){
+      throw new AppError(400, "invalid data", [
+        { field: "data", message: "total_seats must be greater than 0" },
+      ]);
+    }
+  }
+
 
   const get_existing_event = await pool.query(
     `SELECT * FROM events WHERE id = $1`,
