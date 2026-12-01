@@ -15,6 +15,15 @@ const book_event_ticket = async (
     ]);
   }
 
+  if(data.tickets_booked <=0){
+    throw new AppError(400, "invalid data", [
+      {
+        field: "data",
+        message: "tickets_booked must be greater than 0",
+      },
+    ]);
+  }
+
   const { event_id, tickets_booked } = data;
 
   // Find the event

@@ -115,6 +115,19 @@ const update_an_event = async (
   organizer_id: number,
   update_data: IUpdateEvent,
 ) => {
+  const allowed_update_fields = [
+    "title", "description", "category", "date", "location", "total_seats", "price",
+  ];
+
+  const is_correct_fields = Object.keys(update_data).every(
+    (key) => allowed_update_fields.includes(key),
+  )
+
+  if(!is_correct_fields) {
+    throw new AppError(400, "invalid data", [
+      { field: "data", message: "Data is invalid" },
+    ]);
+  }
 
 
   const get_existing_event = await pool.query(
